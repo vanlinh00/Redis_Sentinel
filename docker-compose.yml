@@ -29,17 +29,10 @@ services:
   sentinel-1:
     image: redis:7-alpine
     container_name: sentinel-1
-    command: >
-      sh -c 'cat <<EOF > /tmp/sentinel.conf
-      port 26379
-      sentinel resolve-hostnames yes
-      sentinel announce-hostnames yes
-      sentinel monitor mymaster redis-master 6379 2
-      sentinel down-after-milliseconds mymaster 3000
-      sentinel failover-timeout mymaster 10000
-      sentinel parallel-syncs mymaster 1
-      EOF
-      redis-sentinel /tmp/sentinel.conf'
+    command:
+      - "sh"
+      - "-c"
+      - "printf '%s\\n' 'port 26379' 'sentinel resolve-hostnames yes' 'sentinel announce-hostnames yes' 'sentinel monitor mymaster redis-master 6379 2' 'sentinel down-after-milliseconds mymaster 3000' 'sentinel failover-timeout mymaster 10000' 'sentinel parallel-syncs mymaster 1' > /tmp/sentinel.conf && exec redis-sentinel /tmp/sentinel.conf"
     depends_on:
       redis-master:
         condition: service_healthy
@@ -51,17 +44,10 @@ services:
   sentinel-2:
     image: redis:7-alpine
     container_name: sentinel-2
-    command: >
-      sh -c 'cat <<EOF > /tmp/sentinel.conf
-      port 26380
-      sentinel resolve-hostnames yes
-      sentinel announce-hostnames yes
-      sentinel monitor mymaster redis-master 6379 2
-      sentinel down-after-milliseconds mymaster 3000
-      sentinel failover-timeout mymaster 10000
-      sentinel parallel-syncs mymaster 1
-      EOF
-      redis-sentinel /tmp/sentinel.conf'
+    command:
+      - "sh"
+      - "-c"
+      - "printf '%s\\n' 'port 26380' 'sentinel resolve-hostnames yes' 'sentinel announce-hostnames yes' 'sentinel monitor mymaster redis-master 6379 2' 'sentinel down-after-milliseconds mymaster 3000' 'sentinel failover-timeout mymaster 10000' 'sentinel parallel-syncs mymaster 1' > /tmp/sentinel.conf && exec redis-sentinel /tmp/sentinel.conf"
     depends_on:
       redis-master:
         condition: service_healthy
@@ -73,17 +59,10 @@ services:
   sentinel-3:
     image: redis:7-alpine
     container_name: sentinel-3
-    command: >
-      sh -c 'cat <<EOF > /tmp/sentinel.conf
-      port 26381
-      sentinel resolve-hostnames yes
-      sentinel announce-hostnames yes
-      sentinel monitor mymaster redis-master 6379 2
-      sentinel down-after-milliseconds mymaster 3000
-      sentinel failover-timeout mymaster 10000
-      sentinel parallel-syncs mymaster 1
-      EOF
-      redis-sentinel /tmp/sentinel.conf'
+    command:
+      - "sh"
+      - "-c"
+      - "printf '%s\\n' 'port 26381' 'sentinel resolve-hostnames yes' 'sentinel announce-hostnames yes' 'sentinel monitor mymaster redis-master 6379 2' 'sentinel down-after-milliseconds mymaster 3000' 'sentinel failover-timeout mymaster 10000' 'sentinel parallel-syncs mymaster 1' > /tmp/sentinel.conf && exec redis-sentinel /tmp/sentinel.conf"
     depends_on:
       redis-master:
         condition: service_healthy
