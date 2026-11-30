@@ -1,0 +1,43 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: redis-sentinel-demo
+  data:
+    redis:
+      sentinel:
+        master: ${SPRING_DATA_REDIS_SENTINEL_MASTER:mymaster}
+        nodes: ${SPRING_DATA_REDIS_SENTINEL_NODES:127.0.0.1:26379,127.0.0.1:26380,127.0.0.1:26381}
+      timeout: 2s
+      connect-timeout: 2s
+
+resilience4j:
+  retry:
+    instances:
+      redisRetry:
+        max-attempts: 4
+        wait-duration: 500ms
+        retry-exceptions:
+          - org.springframework.data.redis.RedisConnectionFailureException
+          - org.springframework.data.redis.RedisSystemException
+          - io.lettuce.core.RedisCommandTimeoutException
+          - io.lettuce.core.RedisException
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,retries,retryevents
+  endpoint:
+    health:
+      show-details: always
+  health:
+    redis:
+      enabled: true
+
+logging:
+  level:
+    com.example.sentinel: INFO
+    io.lettuce.core: INFO
+    io.github.resilience4j.retry: DEBUG

@@ -1,0 +1,6 @@
+{
+  "name": "redis-sentinel-demo",
+  "description": "100% Java Spring Boot REST API backend demonstrating Redis Sentinel automatic failover with Resilience4j retry.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
