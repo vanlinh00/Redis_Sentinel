@@ -58,7 +58,7 @@ public class RedisPrimaryController {
           : RedisClient.create(uriBuilder.build());
 
       try (StatefulRedisSentinelConnection<String, String> sentinelConn = sentinelClient.connectSentinel()) {
-        SocketAddress addr = sentinelConn.sync().getMasterAddrByKey(masterName);
+        SocketAddress addr = sentinelConn.sync().getMasterAddrByName(masterName);
         if (addr instanceof InetSocketAddress masterAddr) {
           result.put("primaryHost", masterAddr.getHostString());
           result.put("primaryPort", masterAddr.getPort());
