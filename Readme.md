@@ -164,3 +164,22 @@ public class RedisSentinelConfig {
         .readFrom(ReadFrom.REPLICA_PREFERRED);
   }
 }
+```
+
+## 5. Failover Verification Demo
+
+### Step 1: Initial State — All Nodes Running (`redis-master` on `6379`, `redis-replica` on `6380`)
+
+![All Docker containers running](./image/Screenshot_2026-12-01_093850.png)
+
+### Step 2: Query Primary Before Failover (`172.28.0.10:6379`)
+
+![Postman primary check before failover](./image/Screenshot_2026-12-01_093915.png)
+
+### Step 3: Stop `redis-master` to Trigger Sentinel Failover
+
+![Docker containers after stopping redis-master](./image/Screenshot_2026-12-01_093931.png)
+
+### Step 4: Query Primary After Failover (`172.28.0.11:6380`)
+
+![Postman primary check after failover](./image/Screenshot_2026-12-01_093941.png)
