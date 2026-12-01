@@ -16,6 +16,20 @@ Redis Sentinel is a watchdog system that keeps Redis running if the main (primar
 
 3. **Switch over:** Sentinels pick a healthy replica, promote it to primary, point other replicas to it, and tell your app where the new primary is.
 
+
+## Roles of Each Service in Your Stack
+
+- **redis-master (Primary / Master):** Handles read/write operations (depending on how your app routes reads) and replicates data changes to `redis-replica`.
+- **redis-replica (Replica / Slave):** Keeps an asynchronous copy of `redis-master`'s data, can serve read traffic if configured, and acts as the failover candidate if `redis-master` fails.
+- **sentinel-1, sentinel-2, sentinel-3 (Sentinels):** Monitor `redis-master`, `redis-replica`, and each other; vote on whether the master is down; promote `redis-replica` to master during failover; and tell clients (such as Spring Boot / Lettuce) which node is the current master.
+
+### The Role of sentinel-1, sentinel-2, sentinel-3
+
+- **Monitor:** Sentinels send `PING` checks every second. No reply in time = `SDOWN` (local suspicion).
+- **Vote:** Sentinels ask each other (`SENTINEL is-master-down-by-addr`). If enough agree (quorum), it becomes `ODOWN` (confirmed down).
+- **Promote:** Sentinels elect a leader, pick the best replica, run `REPLICAOF NO ONE` to make it the new master, and point other replicas to it.
+- **Tell Spring Boot / Lettuce:** Lettuce asks Sentinels for `mymaster`'s address and listens for failover updates so writes go to the new primary.
+
 ## 3. How to Configure It in a Java (Spring Boot) Project
 
 ### Add Dependencies (`pom.xml`)
