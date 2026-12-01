@@ -14,8 +14,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.connection.RedisConnection;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -35,7 +33,7 @@ public class RedisPrimaryController {
   }
 
   @GetMapping("/primary")
-  public ResponseEntity<Map<String, Object>> getCurrentPrimary() {
+  public Map<String, Object> getCurrentPrimary() {
     Map<String, Object> result = new LinkedHashMap<>();
     result.put("masterName", masterName);
 
@@ -73,26 +71,16 @@ public class RedisPrimaryController {
     }
 
     // 2. Verify the connection Spring Data Redis actually uses right now
-    boolean connectionActive;
     try (RedisConnection conn = connectionFactory.getConnection()) {
       Object roleInfo = conn.execute("ROLE");
-      connectionActive = true;
       result.put("connectionActive", true);
       result.put("roleResponse", decodeRedisValue(roleInfo));
     } catch (Exception ex) {
-      connectionActive = false;
       result.put("connectionActive", false);
       result.put("connectionError", ex.getMessage());
     }
 
-    if (!connectionActive) {
-      result.put("status", "ERROR");
-      result.put("error", "Redis primary and replica are unavailable");
-      return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(result);
-    }
-
-    result.put("status", "UP");
-    return ResponseEntity.ok(result);
+    return result;
   }
 
   private Object decodeRedisValue(Object value) {
